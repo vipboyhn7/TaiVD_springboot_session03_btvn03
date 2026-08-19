@@ -1,5 +1,6 @@
 package db.btvn01.controller;
 
+import db.btvn01.common.ApiResponse;
 import db.btvn01.model.Course;
 import db.btvn01.service.CourseService;
 import lombok.RequiredArgsConstructor;
@@ -20,33 +21,49 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/courses")
 public class CourseController {
+
     private final CourseService courseService;
 
     @GetMapping
-    public ResponseEntity<List<Course>> getAllCourses() {
-        return ResponseEntity.ok(courseService.getAllCourses());
+    public ResponseEntity<ApiResponse<List<Course>>> getAll() {
+        List<Course> courses = courseService.getAllCourses();
+        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách thành công", courses));
     }
 
-    @GetMapping("{id}")
-    public ResponseEntity<Course> getCourseById(@PathVariable Long id) {
-        return ResponseEntity.ok(courseService.getCourseById(id));
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<Course>> getById(@PathVariable Long id) {
+        Course course = courseService.getCourseById(id);
+        if (course == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.fail("Không tìm thấy với ID = " + id));
+        }
+        return ResponseEntity.ok(ApiResponse.success("Lấy thông tin thành công", course));
     }
 
     @PostMapping
-    public ResponseEntity<Course> saveCourse(@RequestBody Course course) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(courseService.saveCourse(course));
+    public ResponseEntity<ApiResponse<Course>> create(@RequestBody Course course) {
+        Course created = courseService.saveCourse(course);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Thêm mới thành công", created));
     }
 
-    @PutMapping("{id}")
-    public ResponseEntity<Course> updateCourse(@PathVariable Long id, @RequestBody Course course) {
-        return ResponseEntity.ok(courseService.updateCourse(id, course));
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<Course>> update(@PathVariable Long id, @RequestBody Course course) {
+        Course updated = courseService.updateCourse(id, course);
+        if (updated == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.fail("Cập nhật thất bại: Không tìm thấy ID = " + id));
+        }
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật thông tin thành công", updated));
     }
 
-    @DeleteMapping("{id}")
-    public ResponseEntity<Course> deleteCourse(@PathVariable Long id) {
-        courseService.deleteCourse(id);
-        return ResponseEntity.noContent().build();
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
+        Course deleted = courseService.deleteCourse(id);
+        if (deleted == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.fail("Xóa thất bại: Không tìm thấy ID = " + id));
+        }
+        return ResponseEntity.ok(ApiResponse.success("Xóa thành công", null));
     }
 }
