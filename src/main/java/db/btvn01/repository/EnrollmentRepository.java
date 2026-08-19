@@ -21,5 +21,37 @@ public class EnrollmentRepository {
     public List<Enrollment> findAll() {
         return enrollments;
     }
+
+    public Enrollment findById(Long id) {
+        return enrollments
+                .stream()
+                .filter(e -> e.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Enrollment save(Enrollment enrollment) {
+        enrollments.add(enrollment);
+        return enrollment;
+    }
+
+    public Enrollment update(Long id, Enrollment enrollment) {
+        Enrollment oldEnrollment = findById(id);
+        if (oldEnrollment == null) {
+            return save(enrollment);
+        }
+
+        oldEnrollment.setStudentName(enrollment.getStudentName());
+        return oldEnrollment;
+    }
+
+    public Enrollment delete(Long id) {
+        Enrollment oldEnrollment = findById(id);
+        if (oldEnrollment == null) {
+            return null;
+        }
+        enrollments.remove(oldEnrollment);
+        return oldEnrollment;
+    }
 }
 

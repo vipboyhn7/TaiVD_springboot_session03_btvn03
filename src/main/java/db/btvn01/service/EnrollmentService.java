@@ -15,4 +15,20 @@ public class EnrollmentService {
     public List<Enrollment> getAllEnrollments() {
         return enrollmentRepository.findAll();
     }
+
+    public Enrollment getEnrollmentById(Long id) {
+        return enrollmentRepository.findById(id);
+    }
+
+    public Enrollment saveEnrollment(Enrollment instructor) {
+        return enrollmentRepository.save(instructor);
+    }
+
+    public Enrollment updateEnrollment(Long id, Enrollment instructor) {
+        return enrollmentRepository.update(id, instructor);
+    }
+
+    public Enrollment deleteEnrollment(Long id) {
+        return enrollmentRepository.delete(id);
+    }
 }

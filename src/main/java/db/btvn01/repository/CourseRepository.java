@@ -19,4 +19,38 @@ public class CourseRepository {
     public List<Course> findAll() {
         return courses;
     }
+
+    public Course findById(Long id) {
+        return courses.stream()
+                .filter(c -> c.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Course save(Course course) {
+        courses.add(course);
+        return course;
+    }
+
+    public Course update(Long id, Course course) {
+        Course oldCourse = findById(id);
+        if (oldCourse == null) {
+            return null;
+        }
+
+        oldCourse.setTitle(course.getTitle());
+        oldCourse.setStatus(course.getStatus());
+        oldCourse.setInstructorId(course.getInstructorId());
+
+        return oldCourse;
+    }
+
+    public Course delete(Long id) {
+        Course course = findById(id);
+        if (course == null) {
+            return null;
+        }
+        courses.remove(course);
+        return course;
+    }
 }

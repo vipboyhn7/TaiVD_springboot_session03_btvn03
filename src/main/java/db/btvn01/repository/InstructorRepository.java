@@ -19,4 +19,38 @@ public class InstructorRepository {
     public List<Instructor> findAll() {
         return instructors;
     }
+
+    public Instructor findById(Long id) {
+        return instructors.stream()
+                .filter(in -> in.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public Instructor save(Instructor instructor) {
+        instructors.add(instructor);
+        return instructor;
+    }
+
+    public Instructor update(Long id, Instructor instructor) {
+        Instructor oldInstructor = findById(id);
+        if (oldInstructor == null) {
+            return null;
+        }
+
+        oldInstructor.setName(instructor.getName());
+        oldInstructor.setEmail(instructor.getEmail());
+
+        return oldInstructor;
+    }
+
+    public Instructor delete(Long id) {
+        Instructor oldInstructor = findById(id);
+        if (oldInstructor == null) {
+            return null;
+        }
+
+        instructors.remove(oldInstructor);
+        return oldInstructor;
+    }
 }
